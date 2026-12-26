@@ -15,7 +15,7 @@ GitHub Pages serves a public static site. The six-digit PIN unlocks the map in t
 
 ## Map and search data
 
-- [MRT locations, sources and licence](data-sources.md). Coloured lines connect consecutive stations schematically. Points indicate approximate station locations. Nearest-station distance is measured in a straight line.
+- [MRT locations, sources and licence](data-sources.md). The fallback map connects consecutive stations schematically. Points indicate approximate station locations. Nearest-station distance is measured in a straight line.
 - [Address data, sources and licence](address-sources.md). Contains Singapore Land Authority OneMap addresses from a 2023 snapshot under the [Singapore Open Data Licence](https://www.onemap.gov.sg/legal/opendatalicence.html). New addresses or individual units may be missing.
 - [OneMap](https://www.onemap.gov.sg/) © contributors, Singapore Land Authority. Fallback map © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 

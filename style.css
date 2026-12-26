@@ -114,6 +114,8 @@ header .brand{margin-right:auto}
 .near .station span{display:block;position:absolute;left:23px;white-space:nowrap;font-size:12px;font-weight:750;background:#fffffff0;padding:2px 6px;border-radius:5px;box-shadow:0 1px 4px #27445333;color:var(--ink)}
 .station:hover .railDot{transform:scale(1.45)}
 .mapPin svg{height:100%;width:100%;filter:drop-shadow(0 3px 4px #14394850)}
+.leaflet-tooltip.savedLabel{font:650 13px var(--font);border:0;border-radius:9px;padding:6px 10px;color:var(--ink);box-shadow:var(--shadow);max-width:165px}
+.savedLabel span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .preview svg{transform:scale(1.16);transform-origin:bottom}
 .pinGroup{display:grid;min-width:145px}
 .pinGroup button{padding:10px 0;justify-content:flex-start;overflow-wrap:anywhere;font-family:var(--font)}
@@ -164,8 +166,8 @@ dialog p.fine{font-size:13px;margin-bottom:0}
 .actions .danger{margin-right:auto}
 fieldset{border:0;padding:0;min-width:0}
 legend{padding:22px 0 0}
-#palette{display:flex;gap:8px;flex-wrap:wrap}
-.swatch{width:34px;height:34px;margin:0;background:var(--tint);border-radius:50%;position:relative;display:grid;place-items:center}
+#palette{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.swatch{width:100%;max-width:35px;aspect-ratio:1;margin:0;background:var(--tint);border-radius:50%;position:relative;display:grid;place-items:center}
 .swatch input{margin:0;position:absolute;inset:0;cursor:pointer;opacity:0}
 .swatch .glyph{pointer-events:none;opacity:0;color:#fff}
 .swatch input:checked+.glyph{opacity:1}

@@ -4,7 +4,8 @@ export const normal = s => s.toLowerCase().replace(/['’]/g,'').replace(/[-.,/#
 
 export function findStations(stations, query) {
   let key = normal(query).replace(/\b(mrt|station|singapore)\b/g, '').replaceAll(' ','')
-  key = ({amk:'angmokio',cgp:'changiairport',mbs:'bayfront',tpy:'toapayoh',cck:'choachukang',hbf:'harbourfront'})[key] || key
+  const aliases = {amk:'angmokio',mbs:'bayfront',tpy:'toapayoh',cck:'choachukang',hbf:'harbourfront'}
+  if (Object.hasOwn(aliases,key)) key=aliases[key]
   if (!key) return stations
   return stations.map(s => {
     const name = normal(s.name).replaceAll(' ','')
@@ -20,8 +21,8 @@ const short = {
   pl:'place', sq:'square', ctrl:'central', ctr:'centre', centre:'centre', lor:'lorong', jln:'jalan',
   bt:'bukit', bkt:'bukit', kg:'kampong', upp:'upper', nth:'north', sth:'south', ter:'terrace',
   gdns:'gardens', pk:'park', pkwy:'parkway', blvd:'boulevard', hwy:'highway', mkt:'market',
-  ind:'industrial', tg:'tanjong', tpe:'tampines', pt:'point', cck:'choa chu kang',
-  amk:'ang mo kio', tpy:'toa payoh', joo:'joo'
+  ind:'industrial', tg:'tanjong', pt:'point', cck:'choa chu kang',
+  amk:'ang mo kio', tpy:'toa payoh'
 }
 function terms(s) {
   return normal(s).split(' ').filter(x=>x && !['blk','block','singapore','sg'].includes(x)).map(x =>

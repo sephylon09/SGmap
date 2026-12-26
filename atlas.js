@@ -1,4 +1,4 @@
-import {lines, stationPoint} from './places.js'
+import {lines, stationPoint} from './places.js?v=2'
 
 const $ = id => document.getElementById(id)
 const overview = [[1.249,103.627],[1.462,104.008]]
@@ -20,6 +20,7 @@ function addBase(map, index=0) {
       replaced=true
       map.removeLayer(layer)
       addBase(map,1)
+      map.fire('basemapfallback')
     } else {
       $('mapError').textContent='Map tiles unavailable. Search and saved pins still work.'
       $('mapError').hidden=false
@@ -75,17 +76,20 @@ export function buildMap(stations, onPoint, onPin, onGroup, isPicking) {
     mark.on('click',()=>onPoint(stationPoint(s),true))
     mark.addTo(rail)
   }
+  let fallback=false
   const scale = () => {
     const zoom = map.getZoom()
     $('map').classList.toggle('near',zoom>=14)
     $('map').classList.toggle('mid',zoom>=12.5)
     connectors.forEach(line=>{
       // These straight segments show station order, not the exact track path.
-      if (zoom < 14) rail.addLayer(line)
+      // OneMap already draws tracks. Avoid a second line on top.
+      if (fallback && zoom < 14) rail.addLayer(line)
       else rail.removeLayer(line)
     })
   }
   scale()
+  map.on('basemapfallback',()=>{fallback=true;scale()})
   map.on('zoomend',scale)
   map.on('click',e=>{
     const {lat,lng}=e.latlng
@@ -125,7 +129,7 @@ export function buildMap(stations, onPoint, onPin, onGroup, isPicking) {
         const marker=L.marker(p.location,{icon:markerIcon(color,group.length),title:label,zIndexOffset:1000})
         const tooltip=document.createElement('span')
         tooltip.textContent=label
-        marker.bindTooltip(tooltip,{direction:'top',offset:[0,-44]})
+        marker.bindTooltip(tooltip,{direction:'top',offset:[0,-44],permanent:!!p.name && groups.size<=14,className:'savedLabel'})
         marker.on('click',()=>{
           if (isPicking()) return onPoint(p.location,true)
           if (group.length===1) return onPin(p)

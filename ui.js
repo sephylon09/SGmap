@@ -1,4 +1,4 @@
-import {lines,normal,findStations,stationPoint} from './places.js'
+import {lines,normal,findStations,stationPoint} from './places.js?v=2'
 
 const paths = {
   pin:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
@@ -104,7 +104,7 @@ export function search(host,id,source,choose,edit=false) {
     const hits=findStations(stations,q)
     for (const s of hits.slice(0, q && q!=='mrt'?8:stations.length))
       add(s.name+' MRT','',stationPoint(s),'train',s)
-    if (q.length>=2 && addresses) {
+    if (q.length>=2 && addresses && !/^(cc|cg|dt|ew|ne|ns|te)\s*\d+$/.test(q)) {
       for (const place of addresses(q)) {
         const [name,...detail]=place.label.split(', ')
         add(name,detail.join(', '),place,'pin')
@@ -115,7 +115,7 @@ export function search(host,id,source,choose,edit=false) {
         'Address data unavailable. Try a station or tap the map.':'No match. Try a postal code or tap the map.'
       results.append(el('p','noMatch',msg))
     }
-    if (q.length>=2 && addresses) {
+    if (q.length>=2 && addresses && !/^(cc|cg|dt|ew|ne|ns|te)\s*\d+$/.test(q)) {
       const data=el('a','credit','OneMap 2023 · Singapore Open Data Licence')
       data.href='https://www.onemap.gov.sg/legal/opendatalicence.html'
       data.target='_blank'

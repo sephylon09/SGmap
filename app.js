@@ -1,7 +1,7 @@
 import {authenticate,unlock,STORE} from './vault.js'
-import {indexAddresses,nearest} from './places.js'
-import {buildMap} from './atlas.js'
-import {$,el,icon,button,search,badges} from './ui.js'
+import {indexAddresses,nearest} from './places.js?v=2'
+import {buildMap} from './atlas.js?v=2'
+import {$,el,icon,button,search,badges} from './ui.js?v=2'
 
 let vault, map, pin='', busy=false, idle, lastActivity, toastTimer
 let stations=[], addresses=null
@@ -384,7 +384,8 @@ $('export').onclick=()=>{
   const url=URL.createObjectURL(file)
   const link=document.createElement('a')
   link.href=url
-  link.download='SGmap-'+new Date().toISOString().slice(0,10)+'.json'
+  const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Singapore'}).format()
+  link.download='SGmap-'+date+'.json'
   link.click()
   setTimeout(()=>URL.revokeObjectURL(url),30000)
 }
@@ -396,7 +397,9 @@ $('restoreFile').onchange=async e=>{
   try {
     if (file.size>12000000) throw Error('Invalid size')
     const next=await vault.readBackup(await file.text())
-    if (!await ask('Restore this map?','This will replace this browser’s map with '+next.pins.length+' pins and '+next.categories.length+' categories.','Restore')) return
+    const pins=next.pins.length, cats=next.categories.length
+    const summary=pins+(pins===1?' pin':' pins')+' and '+cats+(cats===1?' category':' categories')
+    if (!await ask('Restore this map?','This will replace this browser’s map with '+summary+'.','Restore')) return
     if (await commit(next)) {
       $('storage').close()
       filter=''
