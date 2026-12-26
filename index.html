@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#faf9f5">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://www.onemap.gov.sg https://tile.openstreetmap.org; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>SGmap · My Singapore map</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700;750;800;850&amp;display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main id="gate">
+    <div class="poster">
+      <img src="singapore.png" alt="Illustration of an MRT train passing Singapore’s Marina Bay skyline" fetchpriority="high">
+      <span class="caption"><span data-icon="pin"></span>Marina Bay, Singapore</span>
+    </div>
+    <section class="login" aria-labelledby="welcome">
+      <div class="brand"><img src="mark.svg" alt="">SGmap</div>
+      <h1 id="welcome">Unlock your map</h1>
+      <p id="instruction">Enter your 6-digit PIN to continue</p>
+      <div id="digits" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div id="message" role="status"></div>
+      <div class="keys" role="group" aria-label="PIN keypad">
+        <button>1</button><button>2</button><button>3</button>
+        <button>4</button><button>5</button><button>6</button>
+        <button>7</button><button>8</button><button>9</button>
+        <button class="plain" id="clear">Clear</button><button>0</button>
+        <button class="plain" id="back" data-icon="back" aria-label="Backspace"></button>
+      </div>
+      <p class="hint"><span data-icon="lock"></span>Pins are saved in this browser</p>
+      <noscript>This map needs JavaScript. Please enable it and reload.</noscript>
+    </section>
+  </main>
+  <main id="workspace" hidden>
+    <header>
+      <div class="brand"><img src="mark.svg" alt="">SGmap</div>
+      <button class="icon" id="settings" title="Backups and storage" aria-label="Backups and storage" data-icon="settings"></button>
+      <button class="icon" id="lock" title="Lock map" aria-label="Lock map" data-icon="lock"></button>
+    </header>
+    <section id="atlas" aria-label="Singapore map">
+      <div id="map"></div>
+      <div class="mapbar">
+        <div id="mapSearch" class="search"></div>
+        <button id="mrt" aria-pressed="true" title="Show or hide MRT stations"><span data-icon="train"></span>MRT<span class="switch"></span></button>
+      </div>
+      <div class="controls">
+        <button id="fit" data-icon="focus" class="icon" title="Show Singapore" aria-label="Show Singapore"></button>
+        <div><button id="in" data-icon="plus" class="icon" aria-label="Zoom in"></button>
+        <button id="out" data-icon="minus" class="icon" aria-label="Zoom out"></button></div>
+      </div>
+      <p id="mapError" hidden role="status"></p>
+    </section>
+    <aside id="side" aria-label="My pins">
+      <div id="library">
+        <div class="sheetHead">
+          <h2><button id="expand" aria-expanded="false">My pins <span class="count" id="total">0</span><span data-icon="up"></span></button></h2>
+          <button class="primary" id="add"><span data-icon="plus"></span>Add pin</button>
+        </div>
+        <div id="collections">
+          <div class="sectionHead"><h3>Categories</h3><button id="newCategory" class="text"><span data-icon="plus"></span>New</button></div>
+          <div id="filters"></div>
+          <div class="divider"></div>
+          <div class="sectionHead"><h3 id="listTitle">Saved pins</h3><button id="sort" class="text" title="Change sorting">Newest first</button></div>
+          <div id="cards"></div>
+        </div>
+      </div>
+      <form id="edit" hidden autocomplete="off">
+        <div class="sheetHead"><h2 id="formTitle">Add pin</h2><button type="button" class="icon" data-icon="x" aria-label="Close form" id="cancel"></button></div>
+        <div class="formBody">
+          <div class="fieldHead"><label for="category">Category</label><button type="button" class="text" id="addCategory"><span data-icon="plus"></span>New</button></div>
+          <select id="category" required></select>
+          <label for="placeQuery">MRT station or address</label>
+          <div id="placeSearch" class="search"></div>
+          <div id="selected" hidden></div>
+          <button class="text" type="button" id="pick"><span data-icon="focus"></span>Choose on map</button>
+          <div id="custom" hidden><label for="address">Address or landmark <small>Optional</small></label><input id="address" maxlength="240" placeholder="Describe this spot"></div>
+          <label for="person">Name <small>Optional</small></label>
+          <input id="person" maxlength="100" placeholder="e.g. Alex Tan">
+          <label for="note">Note <small>Optional</small></label>
+          <textarea id="note" rows="3" maxlength="2000" placeholder="Add a note…"></textarea>
+          <p class="error" id="formError" role="alert"></p>
+        </div>
+        <div class="formFoot">
+          <button type="button" class="icon danger" id="remove" aria-label="Delete pin" title="Delete pin" data-icon="trash" hidden></button>
+          <button type="submit" class="primary" id="save"><span data-icon="pin"></span>Save pin</button>
+        </div>
+      </form>
+    </aside>
+    <button id="resume" hidden>Back to pin</button>
+  </main>
+  <dialog id="catDialog" aria-labelledby="catTitle">
+    <form id="catForm" autocomplete="off">
+      <div class="sheetHead"><h2 id="catTitle">New category</h2><button type="button" class="icon close" aria-label="Close" data-icon="x"></button></div>
+      <label for="catName">Category name</label>
+      <input id="catName" maxlength="42" placeholder="e.g. Friends" required autofocus>
+      <fieldset><legend>Pin colour</legend><div id="palette"></div></fieldset>
+      <p id="catError" class="error" role="alert"></p>
+      <div class="actions">
+        <button class="icon danger" type="button" id="catDelete" title="Delete category" aria-label="Delete category" data-icon="trash" hidden></button>
+        <button class="primary" id="catSave">Create category</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="storage" aria-labelledby="storageTitle">
+    <div class="sheetHead"><h2 id="storageTitle">Backups &amp; storage</h2><button class="icon close" aria-label="Close" data-icon="x"></button></div>
+    <p>Your map is encrypted in this browser. Clearing site data will erase your pins. Download a backup to keep a copy or move your map to another device.</p>
+    <button class="primary wide" id="export"><span data-icon="down"></span>Download backup</button>
+    <button class="secondary wide" id="import"><span data-icon="upload"></span>Restore backup</button>
+    <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+    <p id="restoreError" class="error" role="alert"></p>
+    <div class="divider"></div>
+    <p class="fine">Your PIN is a local lock. Keep backup files private. The map locks after 15 minutes of inactivity.</p>
+    <p class="fine">Address search uses a 2023 OneMap snapshot. Tap the map to place a pin if a building is missing. Distances to stations are straight-line estimates.</p>
+    <p class="fine"><a target="_blank" rel="noopener" href="https://github.com/sephylon09/SGmap/blob/main/data-sources.md">MRT data © Wikipedia contributors · CC BY-SA 4.0</a><br><a target="_blank" rel="noopener" href="https://www.onemap.gov.sg/legal/opendatalicence.html">OneMap addresses · Singapore Open Data Licence</a></p>
+  </dialog>
+  <dialog id="ask" aria-labelledby="question">
+    <h2 id="question"></h2><p id="detail"></p>
+    <div class="actions"><button class="secondary close">Cancel</button><button class="primary" id="yes">Delete</button></div>
+  </dialog>
+  <div role="status" id="toast" hidden></div>
+</body>
+</html>
